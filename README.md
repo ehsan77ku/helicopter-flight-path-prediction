@@ -53,7 +53,7 @@ Raw ADS-B data contains sensor drop-outs, impossible values and reused flight ID
 ### 3. Models
 Both models read **60-second sequences** of normalised features (MinMax scaling) and predict the position 60 s after the last point.
 
-- **LSTM:** stacked LSTM layers with 10 % dropout, MSE loss, SGD optimiser (learning rate 0.005, halved when the validation loss plateaus).
+- **LSTM:** three stacked LSTM layers (75, 50 and 50 units) with 10 % dropout and two dense layers; MSE loss, SGD optimiser with Nesterov momentum (learning rate 0.005, halved when the validation loss plateaus).
 - **CNN-GRU hybrid:** a 1-D convolution (64 filters, kernel size 5) with max pooling extracts local patterns across the features, and a GRU layer (64 units) models how they change over time, followed by a dense output layer. Trained with early stopping and the best checkpoint kept.
 
 Both were tuned on a subset of the flights (80 % training / 20 % test) over several iterations of feature sets and hyperparameters. The best model, the CNN-GRU with altitude, latitude and longitude as features, was then trained on the whole data set.
@@ -69,7 +69,7 @@ Models were compared by RMSE and median error of altitude and position, by error
 
 ### Outlook
 - **Use in airspace management:** place a dynamic geofence around each predicted helicopter position, for example with a radius of 3 km for at least 60 s, scaled with the helicopter's speed, and pass it to drone geofencing systems.
-- **Further work:** add weather and terrain data, predict a whole trajectory instead of a single point, and estimate how uncertain each prediction is.
+- **Further work:** add weather data (wind, temperature, pressure) and helicopter data such as engine power or rotor speed; split each flight into take-off, cruise and landing phases; try Kalman filters against sensor noise; and move from a static model to a real-time adaptive prediction system.
 
 <br clear="right">
 
